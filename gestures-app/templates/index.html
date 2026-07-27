@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ashutosh's Holographic Workstation</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    :root {
+      --bg-dark: #050608;
+      --panel-bg: rgba(13, 16, 24, 0.96);
+      --cyber-yellow: #ccff00;
+      --cyber-cyan: #00f0ff;
+      --cyber-pink: #ff0055;
+      --border-color: #1e2633;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #e0e6ed;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* LEFT BORDER CONTROL CENTER TAB */
+    .border-slider-tab {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: linear-gradient(180deg, #161c28 0%, #090c12 100%);
+      border: 3px solid var(--cyber-yellow);
+      border-left: none;
+      border-radius: 0 14px 14px 0;
+      padding: 24px 12px;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      color: var(--cyber-yellow);
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 2px;
+      cursor: pointer;
+      z-index: 200;
+      box-shadow: 0 0 25px rgba(204, 255, 0, 0.5), inset 0 0 10px rgba(204, 255, 0, 0.2);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      text-transform: uppercase;
+    }
+
+    .border-slider-tab:hover {
+      background: var(--cyber-yellow);
+      color: #000;
+      box-shadow: 0 0 40px var(--cyber-yellow);
+      padding-right: 18px;
+    }
+
+    /* SIDEBAR BACKDROP OVERLAY FOR OUTSIDE CLICK CLOSING */
+    .sidebar-overlay {
+      display: none;
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 220;
+    }
+    .sidebar-overlay.active { display: block; }
+
+    /* SLIDING SIDEBAR DRAWER */
+    .sidebar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 360px;
+      height: 100%;
+      background-color: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border-right: 3px solid var(--cyber-yellow);
+      box-shadow: 5px 0 35px rgba(204, 255, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      overflow-y: auto;
+      z-index: 250;
+      transform: translateX(-100%);
+      transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      border-bottom: 2px dashed var(--cyber-yellow);
+      padding-bottom: 10px;
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.2rem;
+      color: var(--cyber-yellow);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 900;
+      text-shadow: 0 0 10px rgba(204, 255, 0, 0.6);
+    }
+
+    .close-sidebar-btn {
+      background: var(--cyber-pink);
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .close-sidebar-btn:hover {
+      box-shadow: 0 0 12px var(--cyber-pink);
+    }
+
+    @keyframes neonFlicker {
+      0%, 100% { opacity: 1; text-shadow: 0 0 10px var(--cyber-yellow), 0 0 20px var(--cyber-yellow); }
+      18% { opacity: 0.8; text-shadow: none; }
+      20% { opacity: 1; text-shadow: 0 0 12px var(--cyber-yellow); }
+      25% { opacity: 0.3; text-shadow: none; }
+      28% { opacity: 1; text-shadow: 0 0 15px var(--cyber-yellow); }
+      70% { opacity: 0.9; }
+      72% { opacity: 0.4; }
+      75% { opacity: 1; text-shadow: 0 0 10px var(--cyber-yellow); }
+    }
+
+    .flicker-title {
+      color: var(--cyber-yellow);
+      animation: neonFlicker 3.5s infinite alternate;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .nav-btn {
+      background-color: #141822;
+      color: #a0aec0;
+      border: 1px solid var(--border-color);
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      text-align: left;
+      transition: 0.2s;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background-color: var(--cyber-yellow);
+      color: #000;
+      border-color: var(--cyber-yellow);
+      box-shadow: 0 0 15px rgba(204, 255, 0, 0.4);
+    }
+
+    .section-box {
+      background-color: #0a0d14;
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 8px;
+      border: 1px solid var(--cyber-cyan);
+      box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.1);
+      position: relative;
+    }
+
+    .section-box h3 {
+      font-size: 0.85rem;
+      color: var(--cyber-cyan);
+      margin-bottom: 8px;
+      margin-top: 8px;
+      text-transform: uppercase;
+    }
+
+    .cam-btn {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: 0.2s;
+    }
+
+    .cam-btn.on { background-color: var(--cyber-pink); color: white; }
+    .cam-btn.off { background-color: #38a169; color: white; }
+
+    .action-btn {
+      width: 100%;
+      padding: 9px;
+      background-color: #2b6cb0;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: 0.2s;
+    }
+    .action-btn:hover { background-color: #3182ce; }
+
+    .glowing-more-btn {
+      width: 100%;
+      padding: 11px;
+      background: linear-gradient(135deg, #1f2735 0%, #0d1117 100%);
+      color: var(--cyber-yellow);
+      border: 2px solid var(--cyber-yellow);
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      margin-top: 10px;
+      box-shadow: 0 0 15px rgba(204, 255, 0, 0.25);
+      transition: 0.25s;
+      text-transform: uppercase;
+    }
+    .glowing-more-btn:hover {
+      background: var(--cyber-yellow);
+      color: #000;
+      box-shadow: 0 0 25px var(--cyber-yellow);
+    }
+
+    .sensor-card {
+      background-color: #07080a;
+      padding: 9px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      border-left: 3px solid var(--cyber-yellow);
+    }
+
+    .sensor-card span { font-weight: bold; color: var(--cyber-yellow); }
+
+    .hands-container { display: flex; gap: 10px; margin-bottom: 10px; }
+
+    .hand-column {
+      flex: 1;
+      background: #07080a;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+    }
+
+    .hand-column h4 {
+      font-size: 0.78rem;
+      color: var(--cyber-yellow);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .shape-list { display: flex; flex-direction: column; gap: 5px; }
+
+    .opt-btn {
+      background-color: #121620;
+      color: #cbd5e0;
+      border: 1px solid var(--border-color);
+      padding: 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.72rem;
+      transition: 0.2s;
+      text-align: center;
+    }
+
+    .opt-btn:hover, .opt-btn.active {
+      background-color: var(--cyber-cyan);
+      color: #000;
+      border-color: var(--cyber-cyan);
+    }
+
+    .combine-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #07080a;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--cyber-cyan);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .combine-box input { accent-color: var(--cyber-yellow); width: 16px; height: 16px; }
+
+    .combine-box label { font-size: 0.8rem; font-weight: bold; color: var(--cyber-yellow); }
+
+    .color-palette { display: flex; justify-content: space-between; gap: 4px; margin-top: 6px; }
+
+    .color-swatch {
+      width: 32px; height: 26px; border-radius: 4px; cursor: pointer; border: 2px solid transparent; transition: 0.2s;
+    }
+
+    .color-swatch:hover, .color-swatch.active { border-color: #ffffff; transform: scale(1.1); }
+
+    .file-input { display: none; }
+
+    .main-content { flex-grow: 1; display: flex; flex-direction: column; position: relative; width: 100%; }
+
+    header {
+      background-color: var(--panel-bg);
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .exit-btn {
+      background-color: var(--cyber-pink);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .viewport {
+      flex-grow: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #000;
+      position: relative;
+    }
+
+    .viewport img {
+      width: 800px;
+      height: 500px;
+      border-radius: 8px;
+      box-shadow: 0 0 25px rgba(204, 255, 0, 0.15);
+      border: 1px solid var(--border-color);
+    }
+
+    .home-page-overlay {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: radial-gradient(circle at center, #0f131c 0%, #050608 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 150;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .home-card {
+      background: #11151f;
+      border: 2px solid var(--cyber-yellow);
+      border-radius: 16px;
+      padding: 35px;
+      max-width: 650px;
+      box-shadow: 0 0 40px rgba(204, 255, 0, 0.25);
+    }
+
+    .home-card h1 {
+      font-size: 2rem;
+      color: var(--cyber-yellow);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .home-card p {
+      font-size: 0.95rem;
+      color: #a0aec0;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      text-align: left;
+      margin-bottom: 25px;
+    }
+
+    .feature-item {
+      background: #07080a;
+      border-left: 3px solid var(--cyber-cyan);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .feature-item b { color: var(--cyber-yellow); }
+
+    .launch-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--cyber-yellow);
+      color: #000;
+      font-size: 1.1rem;
+      font-weight: 800;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 0 20px var(--cyber-yellow);
+      transition: 0.2s;
+    }
+
+    .launch-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 30px var(--cyber-yellow);
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(6px);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-box {
+      background: #11151f;
+      border: 2px solid var(--cyber-cyan);
+      border-radius: 12px;
+      padding: 30px;
+      width: 540px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 0 35px var(--cyber-cyan);
+    }
+
+    .modal-box h2 {
+      color: var(--cyber-cyan);
+      font-size: 1.3rem;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+    }
+
+    .hs-modal {
+      display: none;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: rgba(22, 25, 32, 0.95);
+      border: 2px solid var(--cyber-yellow);
+      border-radius: 12px;
+      padding: 22px 30px;
+      box-shadow: 0 0 30px rgba(204, 255, 0, 0.4);
+      text-align: center;
+      z-index: 100;
+      width: 340px;
+    }
+
+    .hs-modal h2 { color: var(--cyber-yellow); font-size: 1.2rem; margin-bottom: 8px; }
+    .hs-modal p { font-size: 0.85rem; color: #cbd5e0; margin-bottom: 15px; }
+
+    .hs-modal input {
+      width: 100%;
+      padding: 10px;
+      background: #07080a;
+      border: 1px solid var(--cyber-yellow);
+      color: #ffffff;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      text-align: center;
+      margin-bottom: 15px;
+      outline: none;
+    }
+
+    .hs-modal button {
+      width: 100%;
+      padding: 10px;
+      background: var(--cyber-yellow);
+      color: #000;
+      border: none;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT BORDER CONTROL CENTER BANNER TAB -->
+  <div class="border-slider-tab" id="control-center-tab" onclick="toggleControlCenter()">
+    ☢️ CONTROL CENTER
+  </div>
+
+  <!-- OUTSIDE CLICK OVERLAY FOR AUTOMATIC SIDEBAR SLIDE-BACK -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeControlCenter()"></div>
+
+  <!-- SLIDING CONTROL CENTER SIDEBAR -->
+  <div class="sidebar" id="sidebar-drawer">
+    <div class="sidebar-header">
+      <h2>☢️ CONTROL CENTER</h2>
+      <button class="close-sidebar-btn" onclick="closeControlCenter()">✖ CLOSE</button>
+    </div>
+
+    <button class="nav-btn" id="nav-home" onclick="setMode('home')">🏠 Home Page</button>
+    <button class="nav-btn" id="nav-drive" onclick="setMode('drive')">🚗 Drive Mode</button>
+    <button class="nav-btn" id="nav-game" onclick="setMode('game')">🎯 Laser Shooter</button>
+    <button class="nav-btn" id="nav-steering" onclick="setMode('steering')">🌌 Particle Scatter</button>
+    <button class="nav-btn" id="nav-3d" onclick="setMode('3d_figure')">🧊 3D Figure / CAD</button>
+    <button class="nav-btn" id="nav-drawing" onclick="setMode('drawing')">✏️ Mid-Air 3D Draw</button>
+    <button class="nav-btn" id="nav-gesture" onclick="setMode('gesture')">👋 Gesture Call</button>
+    <button class="nav-btn" id="nav-bars" onclick="setMode('bars')">⚡ Bars</button>
+
+    <div id="section-home" class="section-box">
+      <h3>🏠 Welcome Screen</h3>
+      <p style="font-size:0.75rem; color:#a0aec0; line-height:1.4;">Select any workspace module above to get started!</p>
+    </div>
+
+    <div id="section-drive" class="section-box" style="display: none;">
+      <button class="cam-btn on" id="cam-btn-7" onclick="toggleCamera()">Turn OFF Camera</button>
+      <h3>🏎️ Virtual Wheel Controls</h3>
+      <p style="font-size:0.75rem; color:#a0aec0; line-height:1.4; margin-bottom:10px;">
+        • <b>Hold Wheel:</b> Raise 2 hands to steer.<br>
+        • <b>Day/Night Cycle:</b> Toggles every 500 pts!<br>
+        • <b>Spacebar ⌨️:</b> Press to restart game.
+      </p>
+      <button class="action-btn" onclick="restartDriveGame()">🔄 Restart Drive (Spacebar)</button>
+    </div>
+
+    <div id="section-game" class="section-box" style="display: none;">
+      <button class="cam-btn on" id="cam-btn-6" onclick="toggleCamera()">Turn OFF Camera</button>
+      <h3>🦾 Gauntlet Controls</h3>
+      <p style="font-size:0.75rem; color:#a0aec0; line-height:1.4; margin-bottom:10px;">
+        • <b>Loose Fist ✊:</b> Shoot Laser Blast!<br>
+        • <b>Speed Scale:</b> Fall speed ramps every 500 pts.<br>
+        • <b>Spacebar ⌨️:</b> Press to restart game.
+      </p>
+      <button class="action-btn" onclick="restartLaserGame()">🔄 Restart Game (Spacebar)</button>
+    </div>
+
+    <div id="section-steering" class="section-box" style="display: none;">
+      <button class="cam-btn on" id="cam-btn-5" onclick="toggleCamera()">Turn OFF Camera</button>
+      <h3>🌌 Cosmic Physics Controls</h3>
+      <p style="font-size:0.75rem; color:#a0aec0; line-height:1.4; margin-bottom:10px;">
+        • <b>Open Palm ✋:</b> Attract particles.<br>
+        • <b>Closed Fist ✊:</b> Repel particles.<br>
+        • <b>Double Open Palm 👐:</b> Infinity Loop ($\infty$)<br>
+        • <b>Double Closed Fist ✊✊:</b> Tornado Vortex
+      </p>
+
+      <h3>Particle Color Palette (7 Colors)</h3>
+      <div class="color-palette">
+        <div class="color-swatch" id="scolor-yellow" style="background:#ffff00;" onclick="setColor('yellow')"></div>
+        <div class="color-swatch" id="scolor-red" style="background:#ff3333;" onclick="setColor('red')"></div>
+        <div class="color-swatch" id="scolor-blue" style="background:#00aaff;" onclick="setColor('blue')"></div>
+        <div class="color-swatch active" id="scolor-green" style="background:#00ff77;" onclick="setColor('green')"></div>
+        <div class="color-swatch" id="scolor-white" style="background:#ffffff;" onclick="setColor('white')"></div>
+        <div class="color-swatch" id="scolor-purple" style="background:#ff0080;" onclick="setColor('purple')"></div>
+        <div class="color-swatch" id="scolor-orange" style="background:#ff8c00;" onclick="setColor('orange')"></div>
+      </div>
+
+      <button class="action-btn" onclick="resetParticleField()">🌀 Respawn Field</button>
+    </div>
+
+    <div id="section-3d" class="section-box" style="display: none;">
+      <button class="cam-btn on" id="cam-btn-1" onclick="toggleCamera()">Turn OFF Camera</button>
+      <div class="combine-box" onclick="toggleCombineHands()">
+        <input type="checkbox" id="chk-combine" onchange="toggleCombineHands()">
+        <label for="chk-combine">Combine Hands (1 Shape)</label>
+      </div>
+
+      <h3>Import Custom CAD (.OBJ)</h3>
+      <input type="file" id="obj-file-input" class="file-input" accept=".obj" onchange="uploadCADFile(this)">
+      <button class="action-btn" onclick="document.getElementById('obj-file-input').click()">📂 Upload .OBJ Model</button>
+
+      <h3 style="margin-top:12px;">Top 4 3D Shapes</h3>
+      <div class="hands-container">
+        <div class="hand-column">
+          <h4>Left Hand</h4>
+          <div class="shape-list" id="left-shape-list">
+            <button class="opt-btn active" id="lshape-cube" onclick="setHandShape('Left', 'cube')">Cube</button>
+            <button class="opt-btn" id="lshape-buckyball" onclick="setHandShape('Left', 'buckyball')">Buckyball</button>
+            <button class="opt-btn" id="lshape-pyramid" onclick="setHandShape('Left', 'pyramid')">Pyramid</button>
+            <button class="opt-btn" id="lshape-trapezium" onclick="setHandShape('Left', 'trapezium')">Trapezium</button>
+          </div>
+        </div>
+
+        <div class="hand-column">
+          <h4>Right Hand</h4>
+          <div class="shape-list" id="right-shape-list">
+            <button class="opt-btn" id="rshape-cube" onclick="setHandShape('Right', 'cube')">Cube</button>
+            <button class="opt-btn active" id="rshape-buckyball" onclick="setHandShape('Right', 'buckyball')">Buckyball</button>
+            <button class="opt-btn" id="rshape-pyramid" onclick="setHandShape('Right', 'pyramid')">Pyramid</button>
+            <button class="opt-btn" id="rshape-trapezium" onclick="setHandShape('Right', 'trapezium')">Trapezium</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="glowing-more-btn" onclick="toggleShapesModal()">✨ MORE 3D SHAPES POPUP</button>
+
+      <h3 style="margin-top:12px;">3D Color Palette (7 Colors)</h3>
+      <div class="color-palette">
+        <div class="color-swatch" id="color-yellow" style="background:#ffff00;" onclick="setColor('yellow')"></div>
+        <div class="color-swatch" id="color-red" style="background:#ff3333;" onclick="setColor('red')"></div>
+        <div class="color-swatch" id="color-blue" style="background:#00aaff;" onclick="setColor('blue')"></div>
+        <div class="color-swatch active" id="color-green" style="background:#00ff77;" onclick="setColor('green')"></div>
+        <div class="color-swatch" id="color-white" style="background:#ffffff;" onclick="setColor('white')"></div>
+        <div class="color-swatch" id="color-purple" style="background:#ff0080;" onclick="setColor('purple')"></div>
+        <div class="color-swatch" id="color-orange" style="background:#ff8c00;" onclick="setColor('orange')"></div>
+      </div>
+    </div>
+
+    <div id="section-drawing" class="section-box" style="display: none;">
+      <button class="cam-btn on" id="cam-btn-4" onclick="toggleCamera()">Turn OFF Camera</button>
+      <h3>Mid-Air Pen Controls</h3>
+      <p style="font-size:0.75rem; color:#a0aec0; line-height:1.4; margin-bottom:10px;">
+        • Extend <b>Index Finger</b> to draw.<br>
+        • <b>Enter ⌨️:</b> Save current stroke.<br>
+        • <b>Spacebar ⌨️:</b> Clear drawing.
+      </p>
+
+      <h3>Drawing Color Palette (7 Colors)</h3>
+      <div class="color-palette">
+        <div class="color-swatch" id="dcolor-yellow" style="background:#ffff00;" onclick="setColor('yellow')"></div>
+        <div class="color-swatch" id="dcolor-red" style="background:#ff3333;" onclick="setColor('red')"></div>
+        <div class="color-swatch" id="dcolor-blue" style="background:#00aaff;" onclick="setColor('blue')"></div>
+        <div class="color-swatch active" id="dcolor-green" style="background:#00ff77;" onclick="setColor('green')"></div>
+        <div class="color-swatch" id="dcolor-white" style="background:#ffffff;" onclick="setColor('white')"></div>
+        <div class="color-swatch" id="dcolor-purple" style="background:#ff0080;" onclick="setColor('purple')"></div>
+        <div class="color-swatch" id="dcolor-orange" style="background:#ff8c00;" onclick="setColor('orange')"></div>
+      </div>
+
+      <button class="action-btn" onclick="saveDrawingStroke()">💾 Save Stroke (Enter)</button>
+      <button class="action-btn" style="background-color:#e53e3e;" onclick="clearDrawingCanvas()">🗑️ Clear Drawing (Space)</button>
+    </div>
+
+    <div id="section-gesture" class="section-box" style="display: none;">
+      <button class="cam-btn on" id="cam-btn-2" onclick="toggleCamera()">Turn OFF Camera</button>
+      <h3>Hand Sensors</h3>
+      <div class="sensor-card">Left Hand: <span id="sensor-left">No Hand</span></div>
+      <div class="sensor-card">Right Hand: <span id="sensor-right">No Hand</span></div>
+    </div>
+
+    <div id="section-bars" class="section-box" style="display: none;">
+      <button class="cam-btn on" id="cam-btn-3" onclick="toggleCamera()">Turn OFF Camera</button>
+      <h3>Bar Structure Style</h3>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button class="opt-btn active" style="flex:1;" id="bar-straight" onclick="setBarStyle('straight')">📏 Straight</button>
+        <button class="opt-btn" style="flex:1;" id="bar-curvy" onclick="setBarStyle('curvy')">🌊 Curvy Rod</button>
+      </div>
+
+      <h3>Bar Color Palette (7 Colors)</h3>
+      <div class="color-palette">
+        <div class="color-swatch" id="bcolor-yellow" style="background:#ffff00;" onclick="setBarColor('yellow')"></div>
+        <div class="color-swatch" id="bcolor-red" style="background:#ff3333;" onclick="setBarColor('red')"></div>
+        <div class="color-swatch" id="bcolor-blue" style="background:#00aaff;" onclick="setBarColor('blue')"></div>
+        <div class="color-swatch" id="bcolor-green" style="background:#00ff77;" onclick="setBarColor('green')"></div>
+        <div class="color-swatch" id="bcolor-white" style="background:#ffffff;" onclick="setBarColor('white')"></div>
+        <div class="color-swatch" id="bcolor-purple" style="background:#ff0080;" onclick="setBarColor('purple')"></div>
+        <div class="color-swatch" id="bcolor-orange" style="background:#ff8c00;" onclick="setBarColor('orange')"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MORE 3D SHAPES POPUP MODAL -->
+  <div class="modal-backdrop" id="shapes-modal">
+    <div class="modal-box">
+      <h2>🧊 EXTENDED 3D FIGURES</h2>
+      <p style="font-size:0.8rem; color:#a0aec0; margin-bottom:15px;">Select additional complex 3D wireframe structures:</p>
+      
+      <div class="hands-container">
+        <div class="hand-column">
+          <h4>Left Hand</h4>
+          <div class="shape-list" id="left-extra-shape-list">
+            <button class="opt-btn" id="lshape-octahedron" onclick="setHandShape('Left', 'octahedron')">🔹 Double Pyramid</button>
+            <button class="opt-btn" id="lshape-stellar" onclick="setHandShape('Left', 'stellar')">⭐ Stellar Star</button>
+            <button class="opt-btn" id="lshape-gem" onclick="setHandShape('Left', 'gem')">💎 Diamond Gem</button>
+            <button class="opt-btn" id="lshape-torus" onclick="setHandShape('Left', 'torus')">🍩 Torutoid Mesh</button>
+          </div>
+        </div>
+
+        <div class="hand-column">
+          <h4>Right Hand</h4>
+          <div class="shape-list" id="right-extra-shape-list">
+            <button class="opt-btn" id="rshape-octahedron" onclick="setHandShape('Right', 'octahedron')">🔹 Double Pyramid</button>
+            <button class="opt-btn" id="rshape-stellar" onclick="setHandShape('Right', 'stellar')">⭐ Stellar Star</button>
+            <button class="opt-btn" id="rshape-gem" onclick="setHandShape('Right', 'gem')">💎 Diamond Gem</button>
+            <button class="opt-btn" id="rshape-torus" onclick="setHandShape('Right', 'torus')">🍩 Torutoid Mesh</button>
+          </div>
+        </div>
+      </div>
+
+      <button style="width:100%; padding:10px; background:var(--cyber-yellow); color:#000; border:none; font-weight:bold; border-radius:6px; cursor:pointer; margin-top:15px;" onclick="toggleShapesModal()">CLOSE SELECTION</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <header>
+      <h1 class="flicker-title">Ashutosh's Holographic Workstation</h1>
+      <button class="exit-btn" onclick="exitPage()">Turn Off Page (Exit)</button>
+    </header>
+
+    <div class="viewport">
+      <div class="home-page-overlay" id="home-page-overlay">
+        <div class="home-card">
+          <h1>WELCOME TO HOLOGRAPHIC WORKSTATION</h1>
+          <p>Experience touchless spatial computing powered by AI hand tracking. Interact with 3D models, pilot futuristic vehicles, play arcade shooters, and manipulate particle fields directly in mid-air.</p>
+          
+          <div class="feature-grid">
+            <div class="feature-item">🏎️ <b>Drive Mode:</b> High-speed steering with day/night cycles & distance meter.</div>
+            <div class="feature-item">🎯 <b>Laser Shooter:</b> Gauntlet targeting with particle shatter physics.</div>
+            <div class="feature-item">🧊 <b>3D CAD Engine:</b> Manipulate and inspect custom `.OBJ` models in 3D space.</div>
+            <div class="feature-item">🌌 <b>Particle Scatter:</b> Infinity ($\infty$) loops & Tornado physics vortices.</div>
+          </div>
+
+          <button class="launch-btn" onclick="setMode('drive')">🚀 LAUNCH WORKSTATION</button>
+        </div>
+      </div>
+
+      <img src="{{ url_for('video_feed') }}" alt="Camera Feed">
+
+      <div class="hs-modal" id="hs-modal">
+        <h2>🏆 NEW HIGH SCORE! 🏆</h2>
+        <p id="hs-modal-msg">You established a new top record!</p>
+        <input type="text" id="hs-player-name" placeholder="Enter Your Name" maxlength="15">
+        <button onclick="submitNameRecord()">SAVE RECORD</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let isCameraOn = true;
+    let currentMode = 'home';
+    let isCombineOn = false;
+    let activeHsMode = null;
+    let promptedHsDrive = false;
+    let promptedHsLaser = false;
+
+    // CONTROL CENTER SLIDING SIDEBAR & OUTSIDE CLICK AUTO-SLIDE BACK
+    function toggleControlCenter() {
+      const sidebar = document.getElementById('sidebar-drawer');
+      const tab = document.getElementById('control-center-tab');
+      const overlay = document.getElementById('sidebar-overlay');
+      
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('active');
+
+      if (sidebar.classList.contains('open')) {
+        tab.style.opacity = '0';
+        tab.style.pointerEvents = 'none';
+      } else {
+        tab.style.opacity = '1';
+        tab.style.pointerEvents = 'auto';
+      }
+    }
+
+    function closeControlCenter() {
+      const sidebar = document.getElementById('sidebar-drawer');
+      const tab = document.getElementById('control-center-tab');
+      const overlay = document.getElementById('sidebar-overlay');
+
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+      tab.style.opacity = '1';
+      tab.style.pointerEvents = 'auto';
+    }
+
+    function toggleShapesModal() {
+      const modal = document.getElementById('shapes-modal');
+      modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+    // Keyboard Listeners (Spacebar & Enter)
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.key === ' ') {
+        if (currentMode === 'drive') {
+          restartDriveGame();
+          e.preventDefault();
+        } else if (currentMode === 'game') {
+          restartLaserGame();
+          e.preventDefault();
+        } else if (currentMode === 'drawing') {
+          clearDrawingCanvas();
+          e.preventDefault();
+        }
+      }
+      if (e.key === 'Enter') {
+        if (currentMode === 'drawing') {
+          saveDrawingStroke();
+          e.preventDefault();
+        }
+      }
+    });
+
+    function updateState(payload) {
+      fetch('/api/state', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    function toggleCamera() {
+      isCameraOn = !isCameraOn;
+      const btns = [
+        document.getElementById('cam-btn-1'), document.getElementById('cam-btn-2'),
+        document.getElementById('cam-btn-3'), document.getElementById('cam-btn-4'),
+        document.getElementById('cam-btn-5'), document.getElementById('cam-btn-6'),
+        document.getElementById('cam-btn-7')
+      ];
+      
+      btns.forEach(btn => {
+        if(btn) {
+          btn.innerText = isCameraOn ? "Turn OFF Camera" : "Turn ON Camera";
+          btn.className = isCameraOn ? "cam-btn on" : "cam-btn off";
+        }
+      });
+
+      updateState({ camera_on: isCameraOn });
+    }
+
+    function toggleCombineHands() {
+      const chk = document.getElementById('chk-combine');
+      isCombineOn = chk.checked;
+      updateState({ combine_hands: isCombineOn });
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+
+      const homeOverlay = document.getElementById('home-page-overlay');
+      homeOverlay.style.display = (mode === 'home') ? 'flex' : 'none';
+
+      ['home', 'drive', 'game', 'steering', '3d', 'drawing', 'gesture', 'bars'].forEach(m => {
+        const btnKey = m === '3d' ? '3d' : m;
+        const navBtn = document.getElementById(`nav-${btnKey}`);
+        const secBox = document.getElementById(`section-${btnKey}`);
+        const targetMatch = (m === '3d' ? '3d_figure' : m) === mode;
+
+        if (navBtn) navBtn.className = targetMatch ? 'nav-btn active' : 'nav-btn';
+        if (secBox) secBox.style.display = targetMatch ? 'block' : 'none';
+      });
+
+      updateState({ current_mode: mode });
+    }
+
+    function restartDriveGame() {
+      promptedHsDrive = false;
+      document.getElementById('hs-modal').style.display = 'none';
+      fetch('/api/restart_drive', { method: 'POST' });
+    }
+
+    function restartLaserGame() {
+      promptedHsLaser = false;
+      document.getElementById('hs-modal').style.display = 'none';
+      fetch('/api/restart_game', { method: 'POST' });
+    }
+
+    function clearDrawingCanvas() { fetch('/api/clear_drawing', { method: 'POST' }); }
+    function saveDrawingStroke() { fetch('/api/save_drawing', { method: 'POST' }); }
+    function resetParticleField() { fetch('/api/reset_particles', { method: 'POST' }); }
+
+    // INDEPENDENT LEFT & RIGHT HAND 3D SHAPE SELECTION
+    function setHandShape(hand, shape) {
+      const prefix = hand === 'Left' ? 'lshape-' : 'rshape-';
+      
+      const primaryContainer = document.getElementById(hand === 'Left' ? 'left-shape-list' : 'right-shape-list');
+      const popupContainer = document.getElementById(hand === 'Left' ? 'left-extra-shape-list' : 'right-extra-shape-list');
+
+      [primaryContainer, popupContainer].forEach(container => {
+        if (container) {
+          const btns = container.getElementsByClassName('opt-btn');
+          for (let btn of btns) { btn.classList.remove('active'); }
+        }
+      });
+
+      const activeBtn = document.getElementById(prefix + shape);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      if (hand === 'Left') { updateState({ left_shape: shape }); }
+      else { updateState({ right_shape: shape }); }
+    }
+
+    function uploadCADFile(input) {
+      if (input.files && input.files[0]) {
+        const formData = new FormData();
+        formData.append('file', input.files[0]);
+
+        fetch('/api/upload_obj', { method: 'POST', body: formData })
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === 'success') {
+            const mName = data.model_name;
+            ['left-extra-shape-list', 'right-extra-shape-list'].forEach(sideId => {
+              const list = document.getElementById(sideId);
+              const side = sideId.includes('left') ? 'Left' : 'Right';
+              const prefix = side === 'Left' ? 'lshape-' : 'rshape-';
+              const btn = document.createElement('button');
+              btn.className = 'opt-btn';
+              btn.id = `${prefix}${mName}`;
+              btn.innerText = `📦 ${mName}`;
+              btn.onclick = () => setHandShape(side, mName);
+              list.appendChild(btn);
+            });
+            alert(`CAD Model "${mName}" loaded successfully! View it inside the More 3D Shapes Popup.`);
+          } else { alert(`Error: ${data.message}`); }
+        });
+      }
+    }
+
+    function setColor(color) {
+      const colors = ['yellow', 'red', 'blue', 'green', 'white', 'purple', 'orange'];
+      colors.forEach(c => {
+        ['color-', 'scolor-', 'dcolor-'].forEach(prefix => {
+          const swatch = document.getElementById(prefix + c);
+          if (swatch) swatch.className = c === color ? 'color-swatch active' : 'color-swatch';
+        });
+      });
+      updateState({ active_color: color });
+    }
+
+    function setBarColor(color) {
+      const colors = ['yellow', 'red', 'blue', 'green', 'white', 'purple', 'orange'];
+      colors.forEach(c => {
+        const swatch = document.getElementById('bcolor-' + c);
+        if (swatch) swatch.className = c === color ? 'color-swatch active' : 'color-swatch';
+      });
+      updateState({ bar_color: color });
+    }
+
+    function setBarStyle(style) {
+      ['straight', 'curvy'].forEach(s => {
+        const btn = document.getElementById(`bar-${s}`);
+        if(btn) btn.className = s === style ? 'opt-btn active' : 'opt-btn';
+      });
+      updateState({ bar_style: style });
+    }
+
+    function showHighScoreModal(mode, score) {
+      activeHsMode = mode;
+      document.getElementById('hs-modal-msg').innerText = `New Record: ${score} Points!`;
+      document.getElementById('hs-modal').style.display = 'block';
+      document.getElementById('hs-player-name').focus();
+    }
+
+    function submitNameRecord() {
+      const pName = document.getElementById('hs-player-name').value.trim() || 'Player';
+      fetch('/api/submit_high_score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: activeHsMode, name: pName })
+      })
+      .then(res => res.json())
+      .then(() => {
+        document.getElementById('hs-modal').style.display = 'none';
+        document.getElementById('hs-player-name').value = '';
+      });
+    }
+
+    // SHUTDOWN BACKEND SERVER & CLOSE BROWSER TAB
+    function exitPage() {
+      fetch('/api/exit', { method: 'POST' }).finally(() => {
+        document.body.innerHTML = "<div style='color:#ccff00; padding:50px; text-align:center;'><h2>Workstation Turned Off. Closing Tab...</h2></div>";
+        setTimeout(() => {
+          window.close();
+        }, 600);
+      });
+    }
+
+    setInterval(() => {
+      if (isCameraOn) {
+        fetch('/api/state')
+          .then(res => res.json())
+          .then(data => {
+            if (data.gestures && currentMode === 'gesture') {
+              document.getElementById('sensor-left').innerText = data.gestures.Left;
+              document.getElementById('sensor-right').innerText = data.gestures.Right;
+            }
+
+            if (data.game_status) {
+              const gs = data.game_status;
+              if (currentMode === 'drive' && gs.drive_over && gs.drive_new_hs && !promptedHsDrive) {
+                promptedHsDrive = true;
+                showHighScoreModal('drive', gs.drive_score);
+              }
+
+              if (currentMode === 'game' && gs.laser_over && gs.laser_new_hs && !promptedHsLaser) {
+                promptedHsLaser = true;
+                showHighScoreModal('laser', gs.laser_score);
+              }
+            }
+          });
+      }
+    }, 150);
+  </script>
+
+</body>
+</html>
